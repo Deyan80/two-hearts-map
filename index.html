@@ -1,349 +1,307 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Z × D — Сандански и Димитровград</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Две сърца между Сандански и Димитровград — Z и D, среща, целувка и VNL." />
+<title>Z × D</title>
 
-  <!-- Facebook / Open Graph -->
-  <meta property="og:title" content="Z × D — Сандански и Димитровград" />
-  <meta property="og:description" content="Z и D се срещат по линията. 💋 VNL" />
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="bg_BG" />
-  <meta property="og:url" content="https://<username>.github.io/<repo>/" />
-  <meta property="og:image" content="https://<username>.github.io/<repo>/share.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="share" />
+<meta property="og:title" content="Z × D">
+<meta property="og:description" content="Two hearts between Sandanski and Dimitrovgrad">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
 
-  <link rel="preconnect" href="https://unpkg.com" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-  <style>
-    :root{
-      --bg:#050713;
-      --panel:rgba(255,255,255,.08);
-      --panel2:rgba(255,255,255,.12);
-      --line:rgba(255,255,255,.18);
-      --text:rgba(255,255,255,.92);
-      --muted:rgba(255,255,255,.72);
-      --shadow:0 18px 60px rgba(0,0,0,.55);
-      --accent:#ff4d7d;
-    }
-    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-    #map{height:100%;width:100%}
+<style>
 
-    .hud{
-      position:fixed;left:14px;top:14px;z-index:9999;
-      background:linear-gradient(180deg,var(--panel2),var(--panel));
-      border:1px solid var(--line);
-      border-radius:16px;
-      padding:10px 12px;
-      box-shadow:var(--shadow);
-      backdrop-filter: blur(10px);
-      max-width: 560px;
-    }
-    .hud b{font-size:13.5px;letter-spacing:.2px}
-    .hud .sub{margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.35}
-    .btn{
-      margin-top:10px;
-      border:1px solid rgba(255,255,255,.18);
-      background:rgba(0,0,0,.25);
-      color:rgba(255,255,255,.9);
-      padding:9px 12px;
-      border-radius:12px;
-      cursor:pointer;
-      font-size:12.5px;
-    }
-    .btn:hover{border-color:rgba(255,255,255,.38)}
-    audio{display:none}
+html,body{
+height:100%;
+margin:0;
+background:#050713;
+font-family:system-ui;
+}
 
-    /* Heart icons */
-    .heart-wrap{
-      width:56px;height:56px;
-      display:grid;place-items:center;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,.5));
-      transform-origin: 50% 70%;
-      animation: pulse 1.35s ease-in-out infinite;
-      position:relative;
-      pointer-events:auto;
-    }
-    .heart-wrap.small{width:28px;height:28px;animation:none}
-    .heart-wrap svg{width:56px;height:56px}
-    .heart-wrap.small svg{width:28px;height:28px}
+#map{
+height:100%;
+}
 
-    .heart-letter{
-      position:absolute;
-      font-weight:900;
-      font-size:16px;
-      letter-spacing:.4px;
-      color: rgba(255,255,255,.95);
-      text-shadow: 0 8px 18px rgba(0,0,0,.65);
-      transform: translateY(-3px);
-      user-select:none;
-    }
-    .heart-wrap.small .heart-letter{display:none}
+.hud{
+position:fixed;
+top:15px;
+left:15px;
+background:rgba(0,0,0,.5);
+padding:10px 12px;
+border-radius:12px;
+color:white;
+z-index:9999;
+}
 
-    .heart-label{
-      position:absolute;
-      top: 49px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: .2px;
-      color: rgba(255,255,255,.90);
-      text-shadow: 0 10px 18px rgba(0,0,0,.75);
-      white-space: nowrap;
-      user-select:none;
-      opacity:.96;
-    }
-    .heart-wrap.small .heart-label{display:none}
+.btn{
+margin-top:6px;
+padding:6px 10px;
+background:#111;
+border:1px solid #555;
+color:white;
+border-radius:8px;
+cursor:pointer;
+}
 
-    @keyframes pulse{
-      0%,100%{transform:scale(1)}
-      50%{transform:scale(1.08)}
-    }
+.heart{
+width:60px;
+height:60px;
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+animation:pulse 1.4s infinite;
+}
 
-    /* Kiss label */
-    .kiss{
-      position:absolute;
-      z-index:9997;
-      transform: translate(-50%,-50%);
-      pointer-events:none;
-      text-align:center;
-      opacity:0;
-      transition: opacity 200ms ease;
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,.5));
-    }
-    .kiss.show{opacity:1}
-    .kiss .k{font-size:22px}
-    .kiss .t{margin-top:2px;font-weight:900;letter-spacing:.14em;font-size:14px;color:rgba(255,255,255,.92)}
+.heart svg{
+width:60px;
+height:60px;
+}
 
-    /* Modal image */
-    .modal{
-      position:fixed; inset:0; z-index:12000;
-      display:none; align-items:center; justify-content:center;
-      background: rgba(0,0,0,.66);
-      padding: 16px;
-    }
-    .modal.open{display:flex}
-    .modal-card{
-      width:min(980px, 96vw);
-      background: rgba(10,12,22,.94);
-      border:1px solid rgba(255,255,255,.18);
-      border-radius:18px;
-      box-shadow: var(--shadow);
-      overflow:hidden;
-    }
-    .modal-bar{
-      display:flex; justify-content:space-between; align-items:center;
-      padding:10px 12px;
-      border-bottom:1px solid rgba(255,255,255,.12);
-      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
-    }
-    .modal-bar b{font-size:13px}
-    .close{
-      border:1px solid rgba(255,255,255,.18);
-      background: rgba(0,0,0,.25);
-      color: rgba(255,255,255,.9);
-      border-radius:12px;
-      padding:8px 10px;
-      cursor:pointer;
-      font-size:12px;
-    }
-    .close:hover{border-color:rgba(255,255,255,.38)}
-    .modal-body{padding:12px}
-    .modal-body img{
-      width:100%; height:auto;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.14);
-    }
-    .hint{color:var(--muted); font-size:12.5px; margin-top:8px; line-height:1.35}
-  </style>
+.letter{
+position:absolute;
+font-weight:900;
+color:white;
+font-size:18px;
+}
+
+.label{
+position:absolute;
+top:55px;
+left:50%;
+transform:translateX(-50%);
+font-size:12px;
+color:white;
+white-space:nowrap;
+}
+
+.small svg{
+width:28px;
+height:28px;
+}
+
+.small{
+width:28px;
+height:28px;
+animation:none;
+}
+
+@keyframes pulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.08)}
+100%{transform:scale(1)}
+}
+
+.kiss{
+position:absolute;
+transform:translate(-50%,-50%);
+text-align:center;
+opacity:0;
+pointer-events:none;
+}
+
+.kiss.show{
+opacity:1;
+}
+
+.kiss div:first-child{
+font-size:24px;
+}
+
+.kiss div:last-child{
+font-size:14px;
+font-weight:900;
+letter-spacing:3px;
+color:white;
+}
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.8);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:10000;
+}
+
+.modal.open{
+display:flex;
+}
+
+.modal img{
+max-width:90%;
+max-height:90%;
+border-radius:14px;
+}
+
+</style>
 </head>
 
 <body>
-  <div id="map"></div>
 
-  <div class="hud">
-    <b>Z (Сандански) × D (Димитровград)</b>
-    <div class="sub">Сърцата се движат по линията, срещат се по средата, 💋 и “VNL”, после обратно — безкрай.</div>
-    <button class="btn" id="musicBtn">Песен: OFF</button>
-  </div>
+<div id="map"></div>
 
-  <div class="kiss" id="kiss">
-    <div class="k">💋</div>
-    <div class="t">VNL</div>
-  </div>
+<div class="hud">
+<b>Z × D</b><br>
+<button class="btn" id="musicBtn">Песен</button>
+</div>
 
-  <div class="modal" id="modal">
-    <div class="modal-card">
-      <div class="modal-bar">
-        <b id="modalTitle">Снимка</b>
-        <button class="close" id="modalClose">Затвори</button>
-      </div>
-      <div class="modal-body">
-        <img id="modalImg" src="share.jpg" alt="share">
-        <div class="hint">Файлът трябва да е <b>share.jpg</b> в същата папка като index.html.</div>
-      </div>
-    </div>
-  </div>
+<div class="kiss" id="kiss">
+<div>💋</div>
+<div>VNL</div>
+</div>
 
-  <audio id="song" preload="auto" loop>
-    <source src="song.mp3" type="audio/mpeg">
-  </audio>
+<div class="modal" id="modal">
+<img src="share.jpg">
+</div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    const SANDANSKI = { name:"Сандански", lat:41.5667, lng:23.2833 };
-    const DIMITROVGRAD = { name:"Димитровград", lat:42.0500, lng:25.6000 };
+<audio id="song" loop>
+<source src="song.mp3" type="audio/mpeg">
+</audio>
 
-    const map = L.map('map', { zoomControl:true, attributionControl:false }).setView([42.35, 25.0], 7);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { subdomains:'abcd', maxZoom:19 }).addTo(map);
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    L.polyline([[SANDANSKI.lat,SANDANSKI.lng],[DIMITROVGRAD.lat,DIMITROVGRAD.lng]], {
-      color:'rgba(255,255,255,.60)', weight:2, opacity:0.95
-    }).addTo(map);
+<script>
 
-    function heartSVG(fill, stroke){
-      return `
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M32 56s-18-11.4-26-22C-1.3 23.7 5 10 18.3 10c6.4 0 10.4 3.3 13.7 7.7C35.3 13.3 39.3 10 45.7 10 59 10 65.3 23.7 58 34c-8 10.6-26 22-26 22z"
-            fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
-        </svg>`;
-    }
+const SANDANSKI={lat:41.5667,lng:23.2833};
+const DIMITROVGRAD={lat:42.0500,lng:25.6};
 
-    function heartIcon(letter, label, style){
-      const isSmall = style === "small";
-      const fill = "rgba(255,77,125,.96)";
-      const stroke = "rgba(255,255,255,.55)";
-      const html = `
-        <div class="heart-wrap ${isSmall ? "small" : ""}">
-          ${heartSVG(fill, stroke)}
-          ${isSmall ? "" : `<div class="heart-letter">${letter}</div>`}
-          ${isSmall ? "" : `<div class="heart-label">${label}</div>`}
-        </div>`;
-      return L.divIcon({
-        className:"",
-        html,
-        iconSize: isSmall ? [28,28] : [56,56],
-        iconAnchor: isSmall ? [14,20] : [28,42]
-      });
-    }
+const map=L.map("map").setView([42.3,25],7);
 
-    // Static hearts with letters + labels
-    const zMarker = L.marker([SANDANSKI.lat,SANDANSKI.lng], { icon: heartIcon("Z", "Сандански") }).addTo(map);
-    const dMarker = L.marker([DIMITROVGRAD.lat,DIMITROVGRAD.lng], { icon: heartIcon("D", "Димитровград") }).addTo(map);
+L.tileLayer(
+"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+{maxZoom:19}
+).addTo(map);
 
-    // Moving small hearts (no letter/label)
-    const moverA = L.marker([SANDANSKI.lat,SANDANSKI.lng], { icon: heartIcon("", "", "small") }).addTo(map);
-    const moverB = L.marker([DIMITROVGRAD.lat,DIMITROVGRAD.lng], { icon: heartIcon("", "", "small") }).addTo(map);
+L.polyline([
+[SANDANSKI.lat,SANDANSKI.lng],
+[DIMITROVGRAD.lat,DIMITROVGRAD.lng]
+]).addTo(map);
 
-    // Kiss overlay at midpoint
-    const kissEl = document.getElementById("kiss");
-    function midpoint(a,b){ return {lat:(a.lat+b.lat)/2, lng:(a.lng+b.lng)/2}; }
-    function placeKiss(){
-      const mid = midpoint(SANDANSKI, DIMITROVGRAD);
-      const p = map.latLngToContainerPoint([mid.lat, mid.lng]);
-      kissEl.style.left = p.x + "px";
-      kissEl.style.top  = p.y + "px";
-    }
-    map.on("move zoom", placeKiss);
-    placeKiss();
+function heart(letter,label,small){
 
-    // Animation
-    let t = 0, dir = 1, speed = 0.18;
-    let kissing = false, kissUntil = 0;
+const html=`
+<div class="heart ${small?"small":""}">
+<svg viewBox="0 0 64 64">
+<path d="M32 56s-18-11-26-22C-1 24 6 10 18 10c6 0 10 3 14 8 4-5 8-8 14-8 12 0 19 14 12 24C50 45 32 56 32 56z"
+fill="#ff4d7d"/>
+</svg>
+${small?"":`<div class="letter">${letter}</div>`}
+${small?"":`<div class="label">${label}</div>`}
+</div>`;
 
-    function easeInOut(x){ return x*x*(3-2*x); }
-    function lerp(a,b,x){ return a + (b-a)*x; }
+return L.divIcon({
+html,
+className:"",
+iconSize:small?[28,28]:[60,60],
+iconAnchor:small?[14,14]:[30,40]
+});
+}
 
-    function setMovers(tt){
-      const x = easeInOut(tt);
-      moverA.setLatLng([lerp(SANDANSKI.lat, DIMITROVGRAD.lat, x), lerp(SANDANSKI.lng, DIMITROVGRAD.lng, x)]);
-      moverB.setLatLng([lerp(DIMITROVGRAD.lat, SANDANSKI.lat, x), lerp(DIMITROVGRAD.lng, SANDANSKI.lng, x)]);
-    }
+const z=L.marker(
+[SANDANSKI.lat,SANDANSKI.lng],
+{icon:heart("Z","Сандански")}
+).addTo(map);
 
-    function showKiss(){
-      kissing = true;
-      kissEl.classList.add("show");
-      kissUntil = performance.now() + 900;
-    }
-    function hideKiss(){ kissEl.classList.remove("show"); }
+const d=L.marker(
+[DIMITROVGRAD.lat,DIMITROVGRAD.lng],
+{icon:heart("D","Димитровград")}
+).addTo(map);
 
-    let last = performance.now();
-    function tick(now){
-      requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now-last)/1000);
-      last = now;
+const m1=L.marker(
+[SANDANSKI.lat,SANDANSKI.lng],
+{icon:heart("","",true)}
+).addTo(map);
 
-      if(kissing){
-        if(now >= kissUntil){
-          kissing = false;
-          hideKiss();
-          dir *= -1;
-        } else return;
-      }
+const m2=L.marker(
+[DIMITROVGRAD.lat,DIMITROVGRAD.lng],
+{icon:heart("","",true)}
+).addTo(map);
 
-      t += dir * speed * dt;
+const kiss=document.getElementById("kiss");
 
-      if(dir === 1 && t >= 0.5){
-        t = 0.5;
-        setMovers(t);
-        showKiss();
-        return;
-      }
-      if(dir === -1 && t <= 0){
-        t = 0;
-        dir = 1;
-      }
-      setMovers(t);
-    }
-    setMovers(0);
-    requestAnimationFrame(tick);
+function midpoint(){
+return[
+(SANDANSKI.lat+DIMITROVGRAD.lat)/2,
+(SANDANSKI.lng+DIMITROVGRAD.lng)/2
+];
+}
 
-    // Click: show image
-    const modal = document.getElementById("modal");
-    const modalClose = document.getElementById("modalClose");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalImg = document.getElementById("modalImg");
+function placeKiss(){
+const p=map.latLngToContainerPoint(midpoint());
+kiss.style.left=p.x+"px";
+kiss.style.top=p.y+"px";
+}
 
-    function openImage(title){
-      modalTitle.textContent = title + " — share.jpg";
-      modalImg.src = "share.jpg";
-      modal.classList.add("open");
-    }
-    function closeImage(){ modal.classList.remove("open"); }
+map.on("move zoom",placeKiss);
+placeKiss();
 
-    modalClose.onclick = closeImage;
-    modal.onclick = (e)=>{ if(e.target === modal) closeImage(); };
-    window.addEventListener("keydown", (e)=>{ if(e.key === "Escape") closeImage(); });
+let t=0;
+let dir=1;
 
-    zMarker.on("click", ()=> openImage("Сандански (Z)"));
-    dMarker.on("click", ()=> openImage("Димитровград (D)"));
+function lerp(a,b,x){
+return a+(b-a)*x;
+}
 
-    // Music
-    const musicBtn = document.getElementById("musicBtn");
-    const song = document.getElementById("song");
+function animate(){
 
-    musicBtn.addEventListener("click", async ()=>{
-      try{
-        const src = song.querySelector("source")?.getAttribute("src") || "";
-        if(!src){ alert("Липсва song.mp3 в папката."); return; }
-        if(song.paused){
-          await song.play();
-          musicBtn.textContent = "Песен: ON";
-        }else{
-          song.pause();
-          musicBtn.textContent = "Песен: OFF";
-        }
-      }catch(e){
-        alert("Браузърът блокира звук без действие. Натисни пак.");
-      }
-    });
-  </script>
+t+=dir*0.003;
+
+if(dir===1&&t>=0.5){
+t=0.5;
+kiss.classList.add("show");
+setTimeout(()=>{
+kiss.classList.remove("show");
+dir=-1;
+},900);
+}
+
+if(dir===-1&&t<=0){
+t=0;
+dir=1;
+}
+
+m1.setLatLng([
+lerp(SANDANSKI.lat,DIMITROVGRAD.lat,t),
+lerp(SANDANSKI.lng,DIMITROVGRAD.lng,t)
+]);
+
+m2.setLatLng([
+lerp(DIMITROVGRAD.lat,SANDANSKI.lat,t),
+lerp(DIMITROVGRAD.lng,SANDANSKI.lng,t)
+]);
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+const modal=document.getElementById("modal");
+
+z.on("click",()=>modal.classList.add("open"));
+d.on("click",()=>modal.classList.add("open"));
+
+modal.onclick=()=>{
+modal.classList.remove("open");
+};
+
+const btn=document.getElementById("musicBtn");
+const song=document.getElementById("song");
+
+btn.onclick=()=>{
+if(song.paused){
+song.play();
+}else{
+song.pause();
+}
+};
+
+</script>
+
 </body>
 </html>
